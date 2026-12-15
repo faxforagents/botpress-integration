@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.2.0, December 15, 2026
+## 2.0.0, December 15, 2026
 
-Follow the hosted MCP server at API 1.24.24, which lists 18 tools. This version adds an action, inputs and two order statuses only.
+Follow the hosted MCP server at API 1.24.24, which lists 18 tools. This version adds an action, inputs and three order statuses. The Botpress Hub counts new values in an output as a breaking change, so the version is a major one. Nothing was removed.
 
 - New action `getFaxReceipt`: the REST receipt of an ended fax. Before the fax ends the API answers `conflict`, which now has its own remedy.
 - A receipt of a fax paid by card leaves out the card, as the card actions do.

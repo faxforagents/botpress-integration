@@ -9,7 +9,7 @@ import { guide } from './guide'
 export type SDKClient = {
   documents: Pick<FaxForAgents['documents'], 'create' | 'get' | 'listPages'>
   quotes: Pick<FaxForAgents['quotes'], 'create'>
-  faxes: Pick<FaxForAgents['faxes'], 'create' | 'get' | 'list' | 'listAttempts' | 'cancel'>
+  faxes: Pick<FaxForAgents['faxes'], 'create' | 'get' | 'list' | 'listAttempts' | 'cancel' | 'getReceipt'>
   approvals: Pick<FaxForAgents['approvals'], 'request' | 'requestHelp' | 'get'>
   inbox: Pick<FaxForAgents['inbox'], 'list' | 'get'>
   extractions: Pick<FaxForAgents['extractions'], 'list' | 'create'>
@@ -151,8 +151,16 @@ const operations: Operations = {
     const [fax, attempts] = await Promise.all([c.faxes.get(p.fax_id), c.faxes.listAttempts(p.fax_id)])
     return { fax, attempts }
   },
+  // The REST receipt of an ended fax. The card that paid for it stays out, as in every card result.
+  getFaxReceipt: async (c, p) => {
+    const receipt = await c.faxes.getReceipt(p.fax_id) as Record<string, unknown>
+    const job = receipt.one_time && typeof receipt.one_time === 'object' ? { ...receipt.one_time, card: null } : receipt.one_time
+    return { ...receipt, one_time: job }
+  },
   listFaxes: (c, p) => c.faxes.list({ limit: p.limit, cursor: p.cursor ?? undefined, state: p.state ?? undefined,
-    ...(p.idempotency_key ? { idempotency_key: p.idempotency_key } : {}) }),
+    ...(p.idempotency_key ? { idempotency_key: p.idempotency_key } : {}),
+    ...(p.created_after ? { created_after: p.created_after } : {}),
+    ...(p.created_before ? { created_before: p.created_before } : {}) }),
   getFaxBalance: (c) => c.billing.balance(),
   cancelFax: (c, p) => c.faxes.cancel(p.fax_id, { idempotencyKey: p.idempotency_key }),
   // No accept_aup: the person who pays accepts the policy and the terms on the order page.

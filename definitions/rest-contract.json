@@ -2,6 +2,11 @@
   "source": "https://github.com/faxforagents/openapi/blob/main/openapi.yaml",
   "retrieved": "2026-11-14",
   "sha256": "26a82a0d211c4d2e1ad378e85bf63191583831011b4a9860d3284907191dded7",
+  "additions": {
+    "retrieved": "2026-12-15",
+    "sha256": "7cb772492a60890f63d445b18280b9c71a61487e361d23b08ce3c7ca3f2ab64e",
+    "note": "Receipt and Seller, and the status enum of OneTimeJob, taken from openapi.yaml at API 1.21.3. The other schemas are those of the first retrieval."
+  },
   "schemas": {
     "Document": {
       "properties": {
@@ -1846,7 +1851,10 @@
                 "released_hold",
                 "expired",
                 "refused",
-                "settle_failed"
+                "settle_failed",
+                "refunding",
+                "refunded",
+                "canceled"
               ]
             },
             {
@@ -1952,6 +1960,298 @@
         "brand"
       ],
       "title": "OneTimeCard"
+    },
+    "Seller": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "address": {
+          "type": "string",
+          "title": "Address"
+        },
+        "product": {
+          "type": "string",
+          "title": "Product"
+        },
+        "email": {
+          "type": "string",
+          "title": "Email"
+        }
+      },
+      "additionalProperties": true,
+      "type": "object",
+      "required": [
+        "name",
+        "address",
+        "product",
+        "email"
+      ],
+      "title": "Seller",
+      "description": "The company a receipt is issued by."
+    },
+    "Receipt": {
+      "properties": {
+        "fax_job_id": {
+          "type": "string",
+          "title": "Fax Job Id"
+        },
+        "state": {
+          "type": "string",
+          "title": "State"
+        },
+        "failure_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Failure Code"
+        },
+        "to": {
+          "type": "string",
+          "title": "To"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From"
+        },
+        "sender_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sender Name",
+          "description": "The sender name the fax was sent with, when one was given."
+        },
+        "document_sha256": {
+          "type": "string",
+          "title": "Document Sha256"
+        },
+        "transmitted_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Transmitted Sha256"
+        },
+        "billable_pages": {
+          "type": "integer",
+          "title": "Billable Pages"
+        },
+        "cover_pages": {
+          "type": "integer",
+          "title": "Cover Pages",
+          "description": "How many of the billable pages are the cover sheet: 0 or 1.",
+          "default": 0
+        },
+        "pages_sent": {
+          "type": "integer",
+          "title": "Pages Sent"
+        },
+        "amount_micro": {
+          "type": "integer",
+          "title": "Amount Micro"
+        },
+        "captured_micro": {
+          "type": "integer",
+          "title": "Captured Micro"
+        },
+        "currency": {
+          "type": "string",
+          "title": "Currency"
+        },
+        "provider": {
+          "type": "string",
+          "title": "Provider"
+        },
+        "provider_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider Ref",
+          "description": "The carrier's own reference for the last attempt, when it gave one."
+        },
+        "created_at": {
+          "type": "string",
+          "title": "Created At"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completed At"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence"
+        },
+        "attempts": {
+          "items": {
+            "$ref": "#/components/schemas/Attempt"
+          },
+          "type": "array",
+          "title": "Attempts"
+        },
+        "note": {
+          "type": "string",
+          "title": "Note"
+        },
+        "generated_at": {
+          "type": "string",
+          "title": "Generated At"
+        },
+        "seller": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Seller"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The company that issues the receipt."
+        },
+        "one_time": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/OneTimeJob"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set on the receipt of a fax that a one-time order paid for. It names the order, its status, the card and the amount held on the card. captured_micro in it is the amount charged, written once the payment provider confirmed the capture. For a card order read the money here. Null for a fax paid from the wallet."
+        }
+      },
+      "additionalProperties": true,
+      "type": "object",
+      "required": [
+        "fax_job_id",
+        "state",
+        "failure_code",
+        "to",
+        "document_sha256",
+        "transmitted_sha256",
+        "billable_pages",
+        "pages_sent",
+        "amount_micro",
+        "captured_micro",
+        "currency",
+        "provider",
+        "created_at",
+        "completed_at",
+        "evidence",
+        "attempts",
+        "note",
+        "generated_at"
+      ],
+      "title": "Receipt",
+      "examples": [
+        {
+          "fax_job_id": "fax_01a1dba3f8dc7609be5d7b497690cf47",
+          "state": "delivered",
+          "failure_code": null,
+          "to": "+15550000001",
+          "from": null,
+          "sender_name": null,
+          "document_sha256": "c00b74dede1923d27ba294643d5e79cb5454089e3f1b7b151cc46aa520a2410f",
+          "transmitted_sha256": "9f18c276fb5160f70fecb50f8e53768a7aa631e3e2a140447d3cb4f0377eb6e4",
+          "billable_pages": 2,
+          "cover_pages": 0,
+          "pages_sent": 2,
+          "amount_micro": 0,
+          "captured_micro": 0,
+          "currency": "USD",
+          "provider": "sandbox",
+          "provider_ref": "sbx_311dd5d5bc5dfd76",
+          "created_at": "2026-11-14T19:58:38.794Z",
+          "completed_at": "2026-11-14T19:58:38.910Z",
+          "evidence": {
+            "quality": "fine",
+            "provider": "sandbox",
+            "duration_s": 24,
+            "pages_sent": 2,
+            "pages_total": 2,
+            "sender_name": null,
+            "completed_at": "2026-11-14T19:58:38.905Z",
+            "attempt_number": 1,
+            "remote_station_id": "SBX-OK"
+          },
+          "attempts": [
+            {
+              "id": "att_01a1dba3f93171b4b1f537d98d422723",
+              "fax_job_id": "fax_01a1dba3f8dc7609be5d7b497690cf47",
+              "attempt_number": 1,
+              "provider": "sandbox",
+              "provider_ref": "sbx_311dd5d5bc5dfd76",
+              "status": "delivered",
+              "pages_sent": 2,
+              "failure_code": null,
+              "evidence": {
+                "quality": "fine",
+                "provider": "sandbox",
+                "duration_s": 24,
+                "pages_sent": 2,
+                "pages_total": 2,
+                "sender_name": null,
+                "completed_at": "2026-11-14T19:58:38.905Z",
+                "attempt_number": 1,
+                "remote_station_id": "SBX-OK"
+              },
+              "error": null,
+              "started_at": "2026-11-14T19:58:38.860Z",
+              "finished_at": "2026-11-14T19:58:38.907Z"
+            }
+          ],
+          "note": "Delivery evidence as the carrier reported it. It is not legal proof of acceptance by the recipient.",
+          "generated_at": "2026-11-14T19:58:38.943Z",
+          "seller": {
+            "name": "JSB Holdings LLC",
+            "address": "8 The Green, Dover, DE 19901, US",
+            "product": "Fax for Agents",
+            "email": "hello@faxforagents.com"
+          },
+          "one_time": null
+        }
+      ]
     }
   }
 }

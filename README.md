@@ -26,6 +26,7 @@
 
 Build the integration locally with `npm ci && npm run build`.
 Node.js 22.12 or later is required.
+Version 1.2.0 adds `getFaxReceipt` and the creation range of `listFaxes`.
 Version 1.1.0 adds the two card payment actions and the newer quote options.
 Version 1.0.0 follows API 1.20.3.
 Version 0.1.1 fixes the registration scope check. Hub verification is in progress.
@@ -80,6 +81,7 @@ Inputs retain the canonical snake_case field names.
 | `sendApprovedFax` | `send_approved_fax` | Queue a quoted fax |
 | `sendFax` | `send_approved_fax` | Alias with the same approval checks |
 | `getFaxStatus` | `get_fax_status` | Read delivery status and attempts |
+| `getFaxReceipt` | `get_fax_receipt` | Read the receipt of an ended fax |
 | `listFaxes` | `list_faxes` | Read one outbound page |
 | `getFaxBalance` | `get_fax_balance` | Read available and held funds |
 | `cancelFax` | `cancel_fax` | Request cancellation |
@@ -91,10 +93,12 @@ Inputs retain the canonical snake_case field names.
 | `readInboundFax` | `read_inbound_fax` | Read received text and metadata |
 | `extractFaxData` | `extract_fax_data` | Reuse or create OCR and structured extraction |
 
-The [hosted MCP server](https://faxforagents.com/mcp/) lists 17 tools.
+The [hosted MCP server](https://faxforagents.com/mcp/) lists 18 tools.
 This integration has an action for each of them, and the `sendFax` alias.
+`getFaxReceipt` answers `conflict` until the fax has ended, and a receipt of a fax paid by card leaves out the card.
 `quoteFax` takes `quality`, `sender_name`, `from_number` and `delete_after_send`.
 `listFaxes` takes `idempotency_key` as a filter that finds the send made with that key.
+It also takes `created_after` and `created_before`, ISO 8601 times sent to the API as typed.
 
 Events and channels are empty.
 Use actions to poll reviews, delivery status, and received documents.

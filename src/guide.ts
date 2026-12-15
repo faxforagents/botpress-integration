@@ -1,7 +1,7 @@
 export const sections = {
   overview: 'Use an ffa_test_ credential for sandbox. Sandbox destination +15550000001 simulates delivery without a carrier.',
   send: 'Prepare a document, quote its destination, then request human review. Live sends require quote_id and approval_id. Persist caller idempotency keys before mutations. Reuse the exact key and payload on retries.',
-  states: 'Queued is not delivered. Poll getFaxStatus. Never retransmit partial or unknown outcomes automatically. Ask a person to reconcile them.',
+  states: 'Queued is not delivered. Poll getFaxStatus. Never retransmit partial or unknown outcomes automatically. Ask a person to reconcile them. Once the fax has ended, getFaxReceipt reads its receipt. Before that it answers conflict.',
   errors: 'Stop on ok=false. Fix configuration for invalid_token. Ask the owner about scope_missing or insufficient_balance. A person can also pay for one fax by card: read one_time. Quote again after quote_expired.',
   approvals: 'Request review and poll getReviewStatus. Only an approved send request can authorize its bound quote. Help requests grant no send authorization.',
   policies: 'This integration requires explicit human approval IDs for every live send. Agents cannot decide approvals or change delegated policies.',

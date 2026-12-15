@@ -70,7 +70,7 @@ export const OneTimeCardSchema = z.object({
 
 export const OneTimeJobSchema = z.object({
   "order_id": z.string(),
-  "status": z.union([z.enum(["draft","checkout_open","authorized","awaiting_confirmation","released","capturing","canceling","captured","released_hold","expired","refused","settle_failed"]), z.null()]).optional(),
+  "status": z.union([z.enum(["draft","checkout_open","authorized","awaiting_confirmation","released","capturing","canceling","captured","released_hold","expired","refused","settle_failed","refunding","refunded","canceled"]), z.null()]).optional(),
   "amount_micro": z.union([z.number().int(), z.null()]).optional(),
   "captured_micro": z.union([z.number().int(), z.null()]).optional(),
   "refunded_micro": z.union([z.number().int(), z.null()]).optional(),
@@ -284,4 +284,38 @@ export const BalanceSchema = z.object({
   "available_micro": z.number().int(),
   "held_micro": z.number().int(),
   "top_up_url": z.union([z.string(), z.null()]).optional()
+})
+
+export const SellerSchema = z.object({
+  "name": z.string(),
+  "address": z.string(),
+  "product": z.string(),
+  "email": z.string()
+})
+
+export const ReceiptSchema = z.object({
+  "fax_job_id": z.string(),
+  "state": z.string(),
+  "failure_code": z.union([z.string(), z.null()]),
+  "to": z.string(),
+  "from": z.union([z.string(), z.null()]).optional(),
+  "sender_name": z.union([z.string(), z.null()]).optional(),
+  "document_sha256": z.string(),
+  "transmitted_sha256": z.union([z.string(), z.null()]),
+  "billable_pages": z.number().int(),
+  "cover_pages": z.number().int().optional(),
+  "pages_sent": z.number().int(),
+  "amount_micro": z.number().int(),
+  "captured_micro": z.number().int(),
+  "currency": z.string(),
+  "provider": z.string(),
+  "provider_ref": z.union([z.string(), z.null()]).optional(),
+  "created_at": z.string(),
+  "completed_at": z.union([z.string(), z.null()]),
+  "evidence": z.union([z.record(z.any()), z.null()]),
+  "attempts": z.array(AttemptSchema),
+  "note": z.string(),
+  "generated_at": z.string(),
+  "seller": z.union([SellerSchema, z.null()]).optional(),
+  "one_time": z.union([OneTimeJobSchema, z.null()]).optional()
 })

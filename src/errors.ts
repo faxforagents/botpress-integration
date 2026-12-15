@@ -20,6 +20,7 @@ export const remedies = {
   insufficient_balance: 'Ask the owner to review the balance in the dashboard.',
   idempotency_conflict: 'Reuse the original payload with this idempotency key. Use a new key only for a new operation.',
   not_cancelable: 'This fax cannot be canceled. Read its delivery status.',
+  conflict: 'The fax has not ended, so it has no receipt yet. Poll getFaxStatus until it ends, then read the receipt again.',
   not_found: 'Check the resource ID and credential environment.',
   rate_limited: 'Retry later with the same idempotency key and payload.',
   timeout: 'The request timed out. Retry with the same idempotency key and payload.',

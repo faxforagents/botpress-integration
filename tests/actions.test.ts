@@ -5,7 +5,7 @@ import { actions, type ActionName } from '../definitions/actions'
 import definition from '../integration.definition'
 import catalog from '../definitions/tool-definitions.json'
 import pkg from '../package.json'
-import { config, liveConfig, ids, fixture, review, extraction, identity, order, statusToken, fakeSDK } from './helpers'
+import { config, liveConfig, ids, fixture, review, extraction, identity, order, receipt, statusToken, fakeSDK } from './helpers'
 
 const key = 'case-2026-11-04:operation-1'
 const inputs: Record<ActionName, unknown> = {
@@ -14,7 +14,7 @@ const inputs: Record<ActionName, unknown> = {
   quoteFax: { document_id: ids.document, to: '+15550000001', idempotency_key: key },
   sendFax: { quote_id: ids.quote, idempotency_key: key },
   sendApprovedFax: { quote_id: ids.quote, idempotency_key: key },
-  getFaxDocument: { document_id: ids.document }, getFaxStatus: { fax_id: ids.fax },
+  getFaxDocument: { document_id: ids.document }, getFaxStatus: { fax_id: ids.fax }, getFaxReceipt: { fax_id: ids.fax },
   listFaxes: {}, cancelFax: { fax_id: ids.fax, idempotency_key: key },
   requestHumanReview: { quote_id: ids.quote, message: 'Review the sandbox fax.', idempotency_key: key },
   getReviewStatus: { review_request_id: ids.approval }, listInbox: {}, readInboundFax: { inbox_id: ids.inbox },
@@ -31,7 +31,7 @@ describe('definition and action contract', () => {
     expect(Object.keys(actions).sort()).toEqual([...names, 'sendFax'].sort())
     expect(definition.name).toBe('faxforagents')
     expect(definition.version).toBe(pkg.version)
-    expect(definition.version).toBe('1.1.0')
+    expect(definition.version).toBe('1.2.0')
   })
   it.each(Object.keys(actions) as ActionName[])('%s returns the advertised output schema', async (name) => {
     const { factory } = fakeSDK()
@@ -406,5 +406,38 @@ describe('extraction reuse', () => {
     client.extractions.list.mockResolvedValue({ items: [extraction(difference)] })
     expect((await execute('extractFaxData', inputs.extractFaxData, config, factory)).ok).toBe(true)
     expect(client.extractions.create).toHaveBeenCalledOnce()
+  })
+})
+
+describe('fax receipt and the creation range', () => {
+  it('reads the receipt of an ended fax and leaves out the card and the payer', async () => {
+    const { client, factory } = fakeSDK()
+    const result = await execute('getFaxReceipt', { fax_id: ids.fax }, config, factory)
+    expect(result.ok, JSON.stringify(result)).toBe(true)
+    expect(client.faxes.getReceipt).toHaveBeenCalledWith(ids.fax)
+    expect(result.untrusted).toEqual(['data'])
+    expect(result.data?.one_time?.card).toBeNull()
+    expect(result.data?.one_time?.status).toBe('refunded')
+    expect(JSON.stringify(result)).not.toMatch(/4242|payer@example.com/)
+  })
+  it('passes the conflict of a fax that has not ended', async () => {
+    const { client, factory } = fakeSDK()
+    client.faxes.getReceipt.mockRejectedValueOnce(new APIError({ status: 409, code: 'conflict', message: 'no receipt yet' }))
+    const result = await execute('getFaxReceipt', { fax_id: ids.fax }, config, factory)
+    expect(result.ok).toBe(false)
+    expect(result.error_code).toBe('conflict')
+  })
+  it('sends the creation range of listFaxes as typed', async () => {
+    const { client, factory } = fakeSDK()
+    const range = { created_after: '2026-11-16T00:00:00Z', created_before: '2026-11-17T00:00:00Z' }
+    expect((await execute('listFaxes', range, config, factory)).ok).toBe(true)
+    expect(client.faxes.list).toHaveBeenCalledWith({ limit: 20, cursor: undefined, state: undefined, ...range })
+  })
+  it('reads an order a person at Fax for Agents refunded', async () => {
+    const { client, factory } = fakeSDK()
+    client.oneTimeSends.get.mockResolvedValueOnce(order({ status: 'refunded', next: 'done', captured_micro: 2490000, refunded_micro: 2490000 }))
+    const result = await execute('getCardPaymentStatus', { order_id: ids.order }, liveConfig, factory)
+    expect(result.ok, JSON.stringify(result)).toBe(true)
+    expect(result.data?.one_time_send.status).toBe('refunded')
   })
 })

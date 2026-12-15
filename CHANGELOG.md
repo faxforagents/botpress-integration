@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0, December 15, 2026
+
+Follow the hosted MCP server at API 1.24.24, which lists 18 tools. This version adds an action, inputs and two order statuses only.
+
+- New action `getFaxReceipt`: the REST receipt of an ended fax. Before the fax ends the API answers `conflict`, which now has its own remedy.
+- A receipt of a fax paid by card leaves out the card, as the card actions do.
+- `listFaxes` takes `created_after` and `created_before`.
+- Card orders and the fax of one can be `refunding`, `refunded` or `canceled`, the statuses of API 1.21.0. Such an order failed the output check before.
+- `definitions/tool-definitions.json` is the catalog of faxforagents/mcp 0.6.0. `request_card_payment` is marked destructive there.
+- `definitions/rest-contract.json` gains `Receipt` and `Seller` from the OpenAPI document. No existing output field was removed.
+
 ## 1.1.0, November 14, 2026
 
 Follow the hosted MCP server at API 1.20.3, which lists 17 tools. This version adds actions and optional inputs only.

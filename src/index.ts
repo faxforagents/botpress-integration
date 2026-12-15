@@ -15,6 +15,7 @@ export default new bp.Integration({
     sendApprovedFax: ({ input, ctx }) => execute('sendApprovedFax', input, ctx.configuration),
     sendFax: ({ input, ctx }) => execute('sendFax', input, ctx.configuration),
     getFaxStatus: ({ input, ctx }) => execute('getFaxStatus', input, ctx.configuration),
+    getFaxReceipt: ({ input, ctx }) => execute('getFaxReceipt', input, ctx.configuration),
     listFaxes: ({ input, ctx }) => execute('listFaxes', input, ctx.configuration),
     getFaxBalance: ({ input, ctx }) => execute('getFaxBalance', input, ctx.configuration),
     cancelFax: ({ input, ctx }) => execute('cancelFax', input, ctx.configuration),

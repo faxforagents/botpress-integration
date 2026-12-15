@@ -26,7 +26,7 @@
 
 Build the integration locally with `npm ci && npm run build`.
 Node.js 22.12 or later is required.
-Version 1.2.0 adds `getFaxReceipt` and the creation range of `listFaxes`.
+Version 2.0.0 adds `getFaxReceipt` and the creation range of `listFaxes`.
 Version 1.1.0 adds the two card payment actions and the newer quote options.
 Version 1.0.0 follows API 1.20.3.
 Version 0.1.1 fixes the registration scope check. Hub verification is in progress.

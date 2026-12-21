@@ -22,12 +22,12 @@
   },
   "dependencies": {
     "@botpress/sdk": "7.2.16",
-    "faxforagents": "0.11.3"
+    "faxforagents": "0.12.0"
   },
   "devDependencies": {
     "@botpress/cli": "7.1.17",
     "@types/node": "22.20.8",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "7.3.8",
     "vitest": "5.1.2"
   }

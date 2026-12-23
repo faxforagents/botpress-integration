@@ -27,10 +27,15 @@ Keys look like `ffa_live_...` and `ffa_test_...`. A live API key spends your pre
   carry `approval:decide`, `key:admin`, `policy:admin`, `agent:admin`, `billing:write` or
   `webhook:admin`.
 
-## Known advisories without a fix (checked 23 Dec 2026)
+## Dependency advisories (checked 23 Dec 2026)
 
-- uuid 9 (GHSA-w5hq-g745-h8pq), got 9 (through latest-version and package-json), zod 3 and
-  `@bpinternal/tunnel` 0.1. They all come in through `@botpress/cli` 7.1.17, the latest release, which is
-  development tooling. The integration's runtime dependencies are `@botpress/sdk` and `faxforagents` only, and
-  none of these packages ships with it. The fixes are new majors that the CLI does not accept. The lockfile
-  moves when Botpress releases a CLI that takes them.
+- uuid and got are forced with `overrides`: uuid 11.1.1 fixes GHSA-w5hq-g745-h8pq and got 11.8.6 fixes
+  GHSA-pfrx-2q88-qq97. `@botpress/cli` 7.1.17, the latest, asks for uuid 9 and got 9. The build, the type
+  check, `bp lint`, the tests and the example build all pass on them.
+- got is used only by the CLI's update check, through latest-version and package-json 6.5.0. got 11 refuses
+  the options package-json passes ("The `GET` method cannot be used with a body"). The CLI catches that and
+  logs it at debug level, so `bp` no longer prints "Update available". Dependabot bumps the pinned CLI every
+  week, so nothing is missed. Remove both overrides once the CLI asks for these versions.
+- zod 3.25.76 stays (GHSA-mrhx-c7xc-m3w5, fixed in zod 4.6.6). It comes through `@botpress/chat` and
+  `@bpinternal/tunnel` under the CLI, which is development tooling. The integration's runtime dependencies
+  are `@botpress/sdk` and `faxforagents`, and the runtime install holds no zod. Both packages ask for zod 3.
